@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DreamOS Command Center</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+    
+<body>
+
+    <div class="desktop">
+        <h1>dreamOS</h1>
+
+        <div class="icons">
+            <div class="icon" onclick="showWindow('tasks-window')">📋<span>tasks.exe</span></div>
+            <div class="icon" onclick="showWindow('journal-window')">📝<span>journal.exe</span></div>
+            <div class="icon" onclick="showWindow('stats-window')">📊<span>stats.exe</span></div>
+            <div class="icon" onclick="showWindow('stream-window')">🎮<span>stream.exe</span></div>
+            <div class="icon" onclick="showWindow('weather-window')">☁️<span>weather.exe</span></div>
+        </div>
+
+        <!-- TASKS WINDOW -->
+
+        <div class="window" id="tasks-window">
+
+            <div class="window-bar">
+                <span>📋 tasks.exe</span>
+                <span>— □ ✕</span>
+            </div>
+
+            <div class="window-content">
+
+                <h2>tasks.exe</h2>
+
+                <form action="/add-task" method="POST">
+                    <input
+                        type="text"
+                        name="task"
+                        placeholder="Enter a new task..."
+                        required>
+
+                    <button type="submit">
+                        Add Task
+                    </button>
+                </form>
+
+                <div class="task-list">
+
+                    {% for task in tasks %}
+
+                    <div class="task-card">
+
+                        <span>{{ task.task }}</span>
+
+                        {% if task.status == "complete" %}
+
+                        <span class="complete">
+                            Complete
+                        </span>
+
+                        {% else %}
+
+                        <a href="/complete-task/{{ task.id }}">
+                            Mark Complete
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- JOURNAL WINDOW -->
+
+        <div class="window" id="journal-window">
+
+            <div class="window-bar">
+                <span>📝 journal.exe</span>
+                <span>— □ ✕</span>
+            </div>
+
+            <div class="window-content">
+
+                <h2>journal.exe</h2>
+
+                <form action="/add-journal" method="POST">
+
+                    <input
+                        type="date"
+                        name="date"
+                        required>
+
+                    <select name="mood" required>
+                        <option value="">Mood</option>
+                        <option value="happy">Happy</option>
+                        <option value="calm">Calm</option>
+                        <option value="tired">Tired</option>
+                        <option value="stressed">Stressed</option>
+                        <option value="motivated">Motivated</option>
+                    </select>
+
+                    <textarea
+                        name="entry"
+                        placeholder="Write your journal entry..."
+                        required>
+                    </textarea>
+
+                    <button type="submit">
+                        Save Entry
+                    </button>
+
+                </form>
+
+                <div class="task-list">
+
+                    {% for item in journal %}
+
+                    <div class="task-card">
+
+                        <span>
+                            {{ item.date }} — {{ item.mood }}
+                        </span>
+
+                        <span>
+                            {{ item.entry }}
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- STATS WINDOW -->
+
+        <div class="window" id="stats-window">
+
+            <div class="window-bar">
+                <span>📊 stats.exe</span>
+                <span>— □ ✕</span>
+            </div>
+
+            <div class="window-content">
+
+                <h2>stats.exe</h2>
+
+                <div class="stats-grid">
+
+
+                    <div class="chart-box">
+                        <h3>Tasks Completed Over Time</h3>
+                        <img src="/static/charts/productivity_chart.png" alt="Productivity chart">
+                    </div>
+
+                    <div class="chart-box">
+                        <h3>Task Status Chart</h3>
+                        <img src="/static/charts/task_chart.png" alt="Task status chart">
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Total Tasks</h3>
+                        <p>{{ stats.total_tasks }}</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Completed Tasks</h3>
+                        <p>{{ stats.completed_tasks }}</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Incomplete Tasks</h3>
+                        <p>{{ stats.incomplete_tasks }}</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Journal Entries</h3>
+                        <p>{{ stats.total_journal_entries }}</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Completion Rate</h3>
+                        <p>{{ stats.completion_percentage }}%</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Most Common Mood</h3>
+                        <p>{{ stats.most_common_mood }}</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Productivity Score</h3>
+                        <p>{{ stats.productivity_score }}</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="window" id="stream-window">
+
+        <div class="window-bar">
+            <span>🎮 stream.exe</span>
+            <span>— □ ✕</span>
+        </div>
+
+            <div class="window-content">
+
+                <h2>stream.exe</h2>
+
+                <form action="/add-stream" method="POST">
+
+                    <input type="date" name="date" required>
+
+                    <input type="number" step="0.1" name="hours" placeholder="Hours streamed" required>
+
+                    <input type="number" name="followers_gained" placeholder="Followers gained" required>
+
+                     <input type="number" step="0.1" name="average_viewers" placeholder="Average viewers" required>
+
+                    <button type="submit">Save Stream</button>
+
+                </form>
+
+                <div class="task-list">
+
+                    {% for item in stream %}
+
+                    <div class="task-card">
+                        <span>{{ item.date }}</span>
+                        <span>{{ item.hours }} hrs</span>
+                        <span>+{{ item.followers_gained }} followers</span>
+                        <span>{{ item.average_viewers }} avg viewers</span>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="chart-box">
+                    <h3>Followers Gained Over Time</h3>
+                    <img src="/static/charts/stream_chart.png" alt="Stream growth chart">
+                </div>
+
+                <div class="chart-box">
+                    <h3>Average Viewers Over Time</h3>
+                    <img src="/static/charts/viewers_chart.png" alt="Average viewers chart">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- WEATHER WINDOW -->
+
+        <div class="window" id="weather-window">
+
+            <div class="window-bar">
+                <span>☁️ weather.exe</span>
+                <span>— □ ✕</span>
+            </div>
+
+            <div class="window-content">
+
+                <h2>weather.exe</h2>
+
+                <form action="/weather" method="GET">
+                    <input type="text" name="city" placeholder="Enter city..." required>
+                    <button type="submit">Search</button>
+                </form>
+
+                {% if weather %}
+                    <div class="task-card">
+                        <span>{{ weather.city }}, {{ weather.country }}</span>
+                        <span>{{ weather.condition }}</span>
+                        <span>{{ weather.temperature }}°F</span>
+                        <span>Wind: {{ weather.wind_speed }} mph</span>
+                    </div>
+                {% else %}
+                    <p>Search for a city to load weather data.</p>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="taskbar">
+        <span>💜 dreamOS</span>
+        <span>connected.exe</span>
+    </div>
+
+    <script src="/static/script.js"></script>
+
+</body>
+</html>
